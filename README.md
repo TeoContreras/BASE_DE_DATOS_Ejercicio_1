@@ -49,10 +49,13 @@ BASE_DE_DATOS_Ejercicio_1/
 ├── modelo-relacional/
 │   ├── ejercicio_1_MR.xlsx               # modelo relacional
 │   └── ejercicio_1_con_datos.xlsx        # modelo relacional con datos de ejemplo
-└── normalizacion/
-    ├── ejercicio_1_1FN.xlsx
-    ├── ejercicio_1_2FN.xlsx
-    └── ejercicio_1_3FN.xlsx
+├── normalizacion/
+│   ├── ejercicio_1_1FN.xlsx
+│   ├── ejercicio_1_2FN.xlsx
+│   └── ejercicio_1_3FN.xlsx
+└── sqlite/
+    ├── ejercicio_1.sql             # script: creación de tablas + carga de datos
+    └── ejercicio_1.db              # base SQLite ya creada y cargada
 ```
 
 ## Modelo entidad-relación
@@ -115,3 +118,45 @@ Sin cambios respecto de la etapa anterior: el modelo ya cumplía esta forma norm
 - **USUARIO**: `Id_Usuario(PK)`, `nombre`, `mail(UNIQUE)`, `numero`, `edad`, `Legajo(UNIQUE)`
 
 Archivos: [`ejercicio_1_1FN.xlsx`](normalizacion/ejercicio_1_1FN.xlsx), [`ejercicio_1_2FN.xlsx`](normalizacion/ejercicio_1_2FN.xlsx), [`ejercicio_1_3FN.xlsx`](normalizacion/ejercicio_1_3FN.xlsx).
+
+## Implementación en SQLite
+
+El modelo final en 3FN está implementado en SQLite en la carpeta [`sqlite/`](sqlite/):
+
+- [`ejercicio_1.sql`](sqlite/ejercicio_1.sql): script con la creación de las tablas (`CREATE TABLE` con claves primarias, foráneas y restricciones `UNIQUE`) y la carga de los datos de ejemplo (`INSERT`).
+- [`ejercicio_1.db`](sqlite/ejercicio_1.db): la base ya creada y cargada, lista para abrir con [DB Browser for SQLite](https://sqlitebrowser.org/).
+
+### Cómo ejecutarlo
+
+Desde la consola de SQLite, parado en la carpeta `sqlite/`:
+
+```
+sqlite3 ejercicio_1.db < ejercicio_1.sql
+```
+
+O en DB Browser for SQLite: crear una base nueva, ir a la pestaña "Ejecutar SQL", pegar el contenido de `ejercicio_1.sql` y ejecutarlo. El script se puede correr varias veces, porque primero borra las tablas (`DROP TABLE IF EXISTS`) y las vuelve a crear.
+
+### Cómo se pasó el modelo a SQL
+
+| En el modelo 3FN | En SQLite |
+|---|---|
+| `Id_xxx(PK)` | `id_xxx TEXT PRIMARY KEY` |
+| `(FK)` | `FOREIGN KEY (...) REFERENCES tabla(id_tabla)` y `NOT NULL` (salvo las marcadas como opcionales) |
+| `(UNIQUE)` | restricción `UNIQUE` en la columna |
+| `(UK1)` | `UNIQUE (col1, col2)`: la combinación de columnas no se puede repetir |
+| Tabla intermedia con `(FK, PK)` | se mantiene su id propio como clave primaria y se agrega `UNIQUE (fk1, fk2)` para que no se repita la misma combinación |
+
+- Los nombres de tablas y columnas están en minúscula, sin tildes y con `_` en lugar de espacios o guiones.
+- Las fechas se guardan como texto en formato `AAAA-MM-DD` (o `AAAA-MM-DD HH:MM` si llevan hora), que es el formato que usan las funciones de fecha de SQLite.
+- El script activa `PRAGMA foreign_keys = ON;`, porque SQLite solo controla las claves foráneas si está activado.
+
+### Tablas creadas
+
+| Tabla | Filas cargadas |
+|---|---|
+| `autor` | 5 |
+| `libro` | 5 |
+| `aut_lib` | 5 |
+| `ejemplar` | 5 |
+| `usuario` | 5 |
+| `prestamo` | 5 |
